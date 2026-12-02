@@ -41,64 +41,79 @@ class TelaCadastroAlunos(tk.Frame):
             row=0, column=0, sticky="nsew", padx=(0, 15)
         )
 
+        abas = ttk.Notebook(lado_esquerdo)
+        abas.pack(fill="both", expand=True, pady=(0, 8))
+        aba_pessoal = tk.Frame(abas, bg="#E6CCB6", padx=8, pady=8)
+        aba_familia = tk.Frame(abas, bg="#E6CCB6", padx=8, pady=8)
+        aba_saude = tk.Frame(abas, bg="#E6CCB6", padx=8, pady=8)
+        abas.add(aba_pessoal, text="Pessoal")
+        abas.add(aba_familia, text="Responsável")
+        abas.add(aba_saude, text="Saúde")
+
+        def campo(pai, rotulo):
+            tk.Label(pai, text=rotulo, bg="#E6CCB6", font=("Segoe UI", 10)).pack(anchor="w", pady=(3, 1))
+            entrada = tk.Entry(pai, font=("Segoe UI", 10))
+            entrada.pack(fill="x", pady=(0, 6))
+            return entrada
+
         tk.Label(
-            lado_esquerdo,
+            aba_pessoal,
             text="Nome Completo:",
             bg="#E6CCB6",
             font=("Segoe UI", 10)
         ).pack(anchor="w", pady=(5, 1))
 
         self.txt_nome = tk.Entry(
-            lado_esquerdo, font=("Segoe UI", 10)
+            aba_pessoal, font=("Segoe UI", 10)
         )
         self.txt_nome.pack(fill="x", pady=(0, 8))
 
         tk.Label(
-            lado_esquerdo,
+            aba_pessoal,
             text="Matrícula (opcional se quiser gerar aut.):",
             bg="#E6CCB6",
             font=("Segoe UI", 10)
         ).pack(anchor="w", pady=(0, 1))
 
         self.txt_matricula = tk.Entry(
-            lado_esquerdo, font=("Segoe UI", 10)
+            aba_pessoal, font=("Segoe UI", 10)
         )
         self.txt_matricula.pack(fill="x", pady=(0, 8))
 
         tk.Label(
-            lado_esquerdo,
+            aba_pessoal,
             text="CPF (opcional se quiser gerar aut.):",
             bg="#E6CCB6",
             font=("Segoe UI", 10)
         ).pack(anchor="w", pady=(0, 1))
 
         self.txt_cpf = tk.Entry(
-            lado_esquerdo, font=("Segoe UI", 10)
+            aba_pessoal, font=("Segoe UI", 10)
         )
         self.txt_cpf.pack(fill="x", pady=(0, 8))
 
         tk.Label(
-            lado_esquerdo,
+            aba_pessoal,
             text="Data de Nasc. (DD/MM/AAAA ou AAAA-MM-DD):",
             bg="#E6CCB6",
             font=("Segoe UI", 10)
         ).pack(anchor="w", pady=(0, 1))
 
         self.txt_nascimento = tk.Entry(
-            lado_esquerdo, font=("Segoe UI", 10)
+            aba_pessoal, font=("Segoe UI", 10)
         )
         self.txt_nascimento.insert(0, "15/03/2014")
         self.txt_nascimento.pack(fill="x", pady=(0, 8))
 
         tk.Label(
-            lado_esquerdo,
+            aba_pessoal,
             text="Série Atual:",
             bg="#E6CCB6",
             font=("Segoe UI", 10)
         ).pack(anchor="w", pady=(0, 1))
 
         self.cb_serie = ttk.Combobox(
-            lado_esquerdo,
+            aba_pessoal,
             values=self.master.series_predefinidas,
             font=("Segoe UI", 10),
             state="readonly"
@@ -106,18 +121,29 @@ class TelaCadastroAlunos(tk.Frame):
         self.cb_serie.pack(fill="x", pady=(0, 10))
         self.cb_serie.current(0)
 
+        self.txt_nome_responsavel = campo(aba_familia, "Nome do responsável:")
+        self.txt_parentesco = campo(aba_familia, "Parentesco:")
+        self.txt_contato_responsavel = campo(aba_familia, "Telefone / WhatsApp:")
+        self.txt_endereco = campo(aba_familia, "Endereço completo:")
+        self.txt_cartao_sus = campo(aba_saude, "Número do cartão SUS (CNS):")
+
         # CAMPO OPCIONAL: LAUDO
         self.var_tem_laudo = tk.BooleanVar(value=False)
 
         self.chk_tem_laudo = tk.Checkbutton(
-            lado_esquerdo,
+            aba_saude,
             text="Aluno possui laudo?",
+            command=self.alternar_laudo,
             variable=self.var_tem_laudo,
             bg="#E6CCB6",
             font=("Segoe UI", 10),
             activebackground="#E6CCB6"
         )
         self.chk_tem_laudo.pack(anchor="w", pady=(0, 10))
+
+        self.txt_descricao_laudo = campo(aba_saude, "Qual laudo?")
+        self.txt_observacoes = campo(aba_saude, "Observações adicionais:")
+        self.alternar_laudo()
 
         btn_salvar = tk.Button(
             lado_esquerdo,
@@ -283,6 +309,12 @@ class TelaCadastroAlunos(tk.Frame):
         self.txt_busca.delete(0, tk.END)
         self.atualizar_tabela_alunos()
 
+    def alternar_laudo(self):
+        self.txt_descricao_laudo.configure(state="normal")
+        if not self.var_tem_laudo.get():
+            self.txt_descricao_laudo.delete(0, tk.END)
+            self.txt_descricao_laudo.configure(state="disabled")
+
     def adicionar_aluno(self):
         nome = self.txt_nome.get().strip()
         matricula = self.txt_matricula.get().strip()
@@ -298,7 +330,14 @@ class TelaCadastroAlunos(tk.Frame):
                 matricula=matricula,
                 cpf=cpf,
                 data_nascimento=nasc,
-                tem_laudo=tem_laudo
+                tem_laudo=tem_laudo,
+                nome_responsavel=self.txt_nome_responsavel.get().strip(),
+                parentesco=self.txt_parentesco.get().strip(),
+                contato_responsavel=self.txt_contato_responsavel.get().strip(),
+                endereco=self.txt_endereco.get().strip(),
+                cartao_sus=self.txt_cartao_sus.get().strip(),
+                descricao_laudo=self.txt_descricao_laudo.get().strip(),
+                observacoes=self.txt_observacoes.get().strip(),
             )
 
             self.atualizar_tabela_alunos()
@@ -306,7 +345,14 @@ class TelaCadastroAlunos(tk.Frame):
             self.txt_nome.delete(0, tk.END)
             self.txt_matricula.delete(0, tk.END)
             self.txt_cpf.delete(0, tk.END)
+            self.txt_nome_responsavel.delete(0, tk.END)
+            self.txt_parentesco.delete(0, tk.END)
+            self.txt_contato_responsavel.delete(0, tk.END)
+            self.txt_endereco.delete(0, tk.END)
+            self.txt_cartao_sus.delete(0, tk.END)
+            self.txt_observacoes.delete(0, tk.END)
             self.var_tem_laudo.set(False)
+            self.alternar_laudo()
 
             messagebox.showinfo(
                 "Sucesso",

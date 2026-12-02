@@ -30,7 +30,14 @@ class CadastrarAlunoUseCase:
         matricula: str = "",
         cpf: str = "",
         data_nascimento: str = "",
-        tem_laudo: bool = False
+        tem_laudo: bool = False,
+        nome_responsavel: str = "",
+        parentesco: str = "",
+        contato_responsavel: str = "",
+        endereco: str = "",
+        cartao_sus: str = "",
+        descricao_laudo: str = "",
+        observacoes: str = "",
     ) -> Aluno:
         nome_limpo = (nome or "").strip()
         if not nome_limpo:
@@ -59,7 +66,14 @@ class CadastrarAlunoUseCase:
             cpf=cpf_limpo,
             data_nascimento=dt_nasc,
             id=novo_id,
-            tem_laudo=tem_laudo
+            tem_laudo=tem_laudo,
+            nome_responsavel=(nome_responsavel or "").strip(),
+            parentesco=(parentesco or "").strip(),
+            contato_responsavel=(contato_responsavel or "").strip(),
+            endereco=(endereco or "").strip(),
+            cartao_sus=(cartao_sus or "").strip(),
+            descricao_laudo=(descricao_laudo or "").strip(),
+            observacoes=(observacoes or "").strip(),
         )
 
         return self.aluno_repo.salvar(aluno)

@@ -44,6 +44,15 @@ CREATE TABLE public.turma_professores (
   CONSTRAINT fk_tp_professor FOREIGN KEY (professor_id) REFERENCES public.professores(id)
 );
 CREATE TABLE public.alunos (
+  tem_laudo boolean NOT NULL DEFAULT false,
+  nome_responsavel text NOT NULL DEFAULT '',
+  parentesco text NOT NULL DEFAULT '',
+  contato_responsavel text NOT NULL DEFAULT '',
+  endereco text NOT NULL DEFAULT '',
+  cartao_sus text NOT NULL DEFAULT '',
+  descricao_laudo text NOT NULL DEFAULT '',
+  observacoes text NOT NULL DEFAULT '',
+
   id integer NOT NULL DEFAULT nextval('alunos_id_seq'::regclass),
   matricula character varying NOT NULL UNIQUE,
   cpf character varying NOT NULL UNIQUE,

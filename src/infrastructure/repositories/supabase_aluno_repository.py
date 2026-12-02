@@ -17,7 +17,15 @@ class SupabaseAlunoRepository(AlunoRepository):
             "cpf": aluno.cpf,
             "data_nascimento": aluno.data_nascimento,
             "serie_atual": aluno.serie,
-            "turma_atual_id": aluno.turma_atual_id
+            "turma_atual_id": aluno.turma_atual_id,
+            "tem_laudo": aluno.tem_laudo,
+            "nome_responsavel": aluno.nome_responsavel,
+            "parentesco": aluno.parentesco,
+            "contato_responsavel": aluno.contato_responsavel,
+            "endereco": aluno.endereco,
+            "cartao_sus": aluno.cartao_sus,
+            "descricao_laudo": aluno.descricao_laudo,
+            "observacoes": aluno.observacoes,
         }
         try:
             resposta = self.client.table(self.tabela).insert(dados).execute()
@@ -38,7 +46,15 @@ class SupabaseAlunoRepository(AlunoRepository):
                     cpf=r.get("cpf", ""),
                     data_nascimento=str(r.get("data_nascimento", "")),
                     turma_atual_id=r.get("turma_atual_id"),
-                    id=r.get("id")
+                    id=r.get("id"),
+                    tem_laudo=bool(r.get("tem_laudo", False)),
+                    nome_responsavel=r.get("nome_responsavel") or "",
+                    parentesco=r.get("parentesco") or "",
+                    contato_responsavel=r.get("contato_responsavel") or "",
+                    endereco=r.get("endereco") or "",
+                    cartao_sus=r.get("cartao_sus") or "",
+                    descricao_laudo=r.get("descricao_laudo") or "",
+                    observacoes=r.get("observacoes") or "",
                 )
                 for r in (resposta.data or [])
             ]
@@ -62,12 +78,23 @@ class SupabaseAlunoRepository(AlunoRepository):
                     cpf=r.get("cpf", ""),
                     data_nascimento=str(r.get("data_nascimento", "")),
                     turma_atual_id=r.get("turma_atual_id"),
-                    id=r.get("id")
+                    id=r.get("id"),
+                    tem_laudo=bool(r.get("tem_laudo", False)),
+                    nome_responsavel=r.get("nome_responsavel") or "",
+                    parentesco=r.get("parentesco") or "",
+                    contato_responsavel=r.get("contato_responsavel") or "",
+                    endereco=r.get("endereco") or "",
+                    cartao_sus=r.get("cartao_sus") or "",
+                    descricao_laudo=r.get("descricao_laudo") or "",
+                    observacoes=r.get("observacoes") or "",
                 )
                 for r in (resposta.data or [])
             ]
         except Exception as e:
             raise formatar_erro_supabase(e)
+
+    def buscar_por_id(self, aluno_id: int) -> Aluno | None:
+        return next((a for a in self.listar_todos() if a.id == aluno_id), None)
 
     def atualizar_turma(self, aluno_id: int, turma_id: int | None) -> None:
         try:

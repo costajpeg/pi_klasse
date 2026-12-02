@@ -1,0 +1,11 @@
+BEGIN;
+ALTER TABLE public.alunos
+  ADD COLUMN IF NOT EXISTS tem_laudo boolean NOT NULL DEFAULT false,
+  ADD COLUMN IF NOT EXISTS nome_responsavel text NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS parentesco text NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS contato_responsavel text NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS endereco text NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS cartao_sus text NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS descricao_laudo text NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS observacoes text NOT NULL DEFAULT '';
+COMMIT;
